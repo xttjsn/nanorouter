@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nanorouter
+  labels:
+    app: nanorouter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nanorouter
+  template:
+    metadata:
+      labels:
+        app: nanorouter
+    spec:
+      containers:
+      - name: nanorouter
+        image: nanorouter:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8000
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 3
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nanorouter
+spec:
+  type: NodePort
+  selector:
+    app: nanorouter
+  ports:
+  - port: 8000
+    targetPort: 8000
+    nodePort: 30801
